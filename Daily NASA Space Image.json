@@ -1,0 +1,208 @@
+{
+  "name": "Daily NASA Space Image to Telegram Subscribers",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9,
+              "triggerAtMinute": 17
+            }
+          ]
+        }
+      },
+      "id": "b51b2786-2504-4096-94f8-efe3827d7ee8",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        256,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "nasa_api_key",
+              "value": "aegaB8VGLCLGYnbciLPXJdYtXB1tp8FKhu5NkdRr",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "telegram_chat_id",
+              "value": "5833267103",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "info",
+              "value": "NASA API key configured. Rate limit: 1000 requests/hour",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1795c6d-020a-4e92-9af0-15ba655d1227",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.nasa.gov/planetary/apod",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "={{ $('Workflow Configuration').item.json.nasa_api_key }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0d394983-d5b7-404f-a64f-99ef307296e6",
+      "name": "Fetch NASA APOD",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        704,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "image_title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "image_url",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "image_description",
+              "value": "={{ $json.explanation }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "caption",
+              "value": "={{ $json.title + '\\n\\n' + $json.explanation }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "558dd888-2144-47d3-9ffc-eeec81f2380e",
+      "name": "Format Image Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        928,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Workflow Configuration').item.json.telegram_chat_id }}",
+        "file": "={{ $('Format Image Data').item.json.image_url }}",
+        "additionalFields": {
+          "caption": "={{ $('Format Image Data').item.json.caption }}"
+        }
+      },
+      "id": "9d2bdf90-dadf-401a-a72d-4f60e62e450d",
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1152,
+        304
+      ],
+      "webhookId": "f6bd48eb-4ed2-4042-b89c-9a578f41a0ac",
+      "credentials": {
+        "telegramApi": {
+          "id": "dG7uwJBlUNwFRr6V",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Fetch NASA APOD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch NASA APOD": {
+      "main": [
+        [
+          {
+            "node": "Format Image Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Image Data": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "d5d38e31-e695-46a0-a758-8e9e5fc7f8f9",
+  "meta": {
+    "instanceId": "740572b285baca4e824267b338395c4aaf77549b0382a792e59e076e5069c951"
+  },
+  "id": "a1ath4jYzSWaMtzjEao9J",
+  "tags": []
+}
